@@ -1,4 +1,3 @@
-from fastmcp import FastMCP
 import os
 from sqlalchemy import create_engine, Column, Integer, String, Float, Date
 from sqlalchemy.ext.declarative import declarative_base
@@ -25,12 +24,9 @@ class Expense(base):
     note = Column(String, default="")
 
 base.metadata.create_all(engine)
-# CATEGORIES_PATH = os.path.join(os.path.dirname(__file__), "categories.json")
-
-mcp = FastMCP("ExpenseTrackerRemote")
 
 
-@mcp.tool()
+# Plain functions (no MCP decorator) - will be registered in main.py
 def add_expense(date, amount, category, subcategory="", note=""):
     '''Add a new expense entry to the database.'''
     with session() as s:
@@ -39,7 +35,6 @@ def add_expense(date, amount, category, subcategory="", note=""):
         s.commit()
         return {"status": "ok", "id": expense.id}
     
-@mcp.tool()
 def list_expenses(start_date, end_date):
     '''List expense entries within an inclusive date range.'''
     with session() as s:
@@ -56,8 +51,7 @@ def list_expenses(start_date, end_date):
             for e in expenses
         ]
 
-@mcp.tool()
-def summarize(start_date, end_date, category=None):
+def summarize_expenses(start_date, end_date, category=None):
     '''Summarize expenses by category within an inclusive date range.'''
     with session() as s:
         query = s.query(
@@ -78,7 +72,6 @@ def summarize(start_date, end_date, category=None):
             for row in query.all()
         ]
     
-@mcp.tool()
 def delete_expense(date):
     '''Delete an expense entry by date.'''
     with session() as s:
@@ -89,7 +82,6 @@ def delete_expense(date):
         s.commit()
         return {"status": "ok"}
 
-@mcp.tool()
 def edit_expense(date, amount=None, category=None, subcategory=None, note=None):
     '''Edit an existing expense entry by date.'''
     with session() as s:
@@ -108,7 +100,3 @@ def edit_expense(date, amount=None, category=None, subcategory=None, note=None):
         
         s.commit()
         return {"status": "ok"}
-
-# Export the mcp instance to be imported by main.py
-# if __name__ == "__main__":
-#     mcp.run(transport="http", host="0.0.0.0", port=8000)

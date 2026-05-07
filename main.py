@@ -4,9 +4,21 @@ from fastmcp import FastMCP
 # Create a FastMCP server instance
 mcp = FastMCP(name="Demo Remote Server")
 
-# Import and mount the expense tracker tools from expenses.py
-from expenses import mcp as expense_mcp
-mcp.mount("expenses", expense_mcp)
+# Import expense functions and register them as tools
+from expenses import (
+    add_expense,
+    list_expenses,
+    summarize_expenses,
+    delete_expense,
+    edit_expense
+)
+
+# Register expense tools
+mcp.tool()(add_expense)
+mcp.tool()(list_expenses)
+mcp.tool()(summarize_expenses)
+mcp.tool()(delete_expense)
+mcp.tool()(edit_expense)
 
 @mcp.tool
 def roll_dice(n_dice: int = 1) -> list[int]:
