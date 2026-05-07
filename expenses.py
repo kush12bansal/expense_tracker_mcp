@@ -8,7 +8,7 @@ from sqlalchemy.sql import func
 
 load_dotenv()
 
-database_uri = os.getenv("DATABASE_URI", "sqlite:///expenses.db")
+database_uri = os.getenv("DATABASE_URI")
 engine = create_engine(database_uri)
 session = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 base = declarative_base()
